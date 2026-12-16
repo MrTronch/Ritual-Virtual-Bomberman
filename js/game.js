@@ -12,11 +12,12 @@ class Game {
     this.ui = ui;
 
     this.settings = Save.load();
-    if(this.settings.audioRecoveryVersion<16){this.settings.muted=false;this.settings.sfxVolume=Math.max(.8,this.settings.sfxVolume);this.settings.audioRecoveryVersion=16;Save.save(this.settings);}
+    if(this.settings.audioRecoveryVersion<17){this.settings.musicVolume=Math.min(.35,this.settings.musicVolume);this.settings.sfxVolume=Math.min(.4,this.settings.sfxVolume);this.settings.audioRecoveryVersion=17;Save.save(this.settings);}
+    if(this.settings.audioRecoveryVersion<18){this.settings.musicVolume=Math.min(1,this.settings.musicVolume*1.1);this.settings.audioRecoveryVersion=18;Save.save(this.settings);}
     this.sfx.muted = !!this.settings.muted;
     this.sfx.volume = this.settings.sfxVolume;
     this.music.setVolume(this.settings.musicVolume);
-    this.ui.setMuted(this.sfx.muted);
+    this.ui.setMuted(this.sfx.muted,this.sfx.volume);
     this.ui.onActivate = () => this.sfx.menu();
 
     // title | setup | intro | playing | paused | levelclear | roundover | gameover
@@ -347,8 +348,8 @@ class Game {
       buttons: [
         {
           cycle: true,
-          disabled: true,
-          label: 'MÚSICA · PRÓXIMAMENTE',
+          disabled: false,
+          label: `MÚSICA: ${pct(s.musicVolume)}`,
           action: () => {
             s.musicVolume = cycleVolume(s.musicVolume);
             this.music.setVolume(s.musicVolume);
@@ -357,10 +358,11 @@ class Game {
         },
         {
           cycle: true,
-          label: `SOUND: ${pct(s.sfxVolume)}`,
+          label: `EFECTOS (BOMBAS): ${pct(s.sfxVolume)}`,
           action: () => {
             s.sfxVolume = cycleVolume(s.sfxVolume);
             this.sfx.volume = s.sfxVolume;
+            this.ui.setMuted(this.sfx.muted,this.sfx.volume);
             rerender();
           },
         },
@@ -1311,7 +1313,7 @@ class Game {
   toggleMute() {
     this.settings.muted = this.sfx.toggleMute();
     this.music.refreshMute();
-    this.ui.setMuted(this.settings.muted);
+    this.ui.setMuted(this.settings.muted,this.sfx.volume);
     this.saveSettings();
   }
 
@@ -1486,7 +1488,7 @@ class Game {
       this.exit.revealed = true;
       return;
     }
-    const chance = this.mode === 1 ? this.diff.powerupChance : POWERUP_CHANCE;
+    const chance = this.mode === 1 ? Math.max(.8,this.diff.powerupChance) : POWERUP_CHANCE;
     if (Math.random() < chance) {
       let type = weightedPick(POWERUP_TABLE);
 

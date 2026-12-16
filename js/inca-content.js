@@ -29,7 +29,7 @@ Deathmatch.fireInterval=function(p){return Math.max(.2,.5-(p.fireRateLevel||0)*.
 const collectBeforeThunder=Game.prototype.collectPowerUp;
 Game.prototype.collectPowerUp=function(p,pu){if(Deathmatch.active(this)&&pu.type==='thunder')pu.type='bomb';return collectBeforeThunder.call(this,p,pu);};
 const brickBeforeInca=Game.prototype.destroyBrick;
-Game.prototype.destroyBrick=function(x,y){const was=this.grid[y]?.[x]===TILE_BRICK;brickBeforeInca.call(this,x,y);if(!was||!Deathmatch.active(this)||this.exit?.tx===x&&this.exit?.ty===y)return;this.powerups=this.powerups.filter(u=>u.tx!==x||u.ty!==y);if(Math.random()<.7)this.powerups.push(new PowerUp(x,y,weightedPick(Inca.drops)));};
+Game.prototype.destroyBrick=function(x,y){const was=this.grid[y]?.[x]===TILE_BRICK;brickBeforeInca.call(this,x,y);if(!was||!Deathmatch.active(this)||this.exit?.tx===x&&this.exit?.ty===y)return;this.powerups=this.powerups.filter(u=>u.tx!==x||u.ty!==y);if(Math.random()<(this.mode===1?.8:.7))this.powerups.push(new PowerUp(x,y,weightedPick(Inca.drops)));};
 const configureBeforeInca=Game.prototype.configureArenaContent;
 Game.prototype.configureArenaContent=function(){configureBeforeInca.call(this);this.inti=null;this.intiStrikes=[];this.bossShots=[];this.thrownBlocks=[];
  if(this.mode===2&&this.settings.battle.stage==='inca'||this.mode===1&&this.campaignStage().theme==='inca'){this.arenaStyle='inca';this.portals=[];this.volcano=null;const x=Math.floor(COLS/2),y=Math.floor(ROWS/2);this.inti={x,y,until:10,targets:[]};
@@ -92,7 +92,7 @@ const dangerBeforeInca=Game.prototype.buildDangerMap;
 Game.prototype.buildDangerMap=function(...a){const out=dangerBeforeInca?.apply(this,a);for(const t of this.inti?.targets||[])if(this.danger&&this.danger[t.y*COLS+t.x]!==2)this.danger[t.y*COLS+t.x]=1;return out;};
 
 // Actual tiles from the user's preferred atlas. Rectangles follow complete alpha components.
-Inca.sheet=Object.assign(new Image(),{src:'assets/mapas/santuario/inti-tileset.webp'});ArenaArt.inca=Inca.sheet;
+Inca.sheet=Object.assign(new Image(),{src:'assets/mapas/santuario/inti-tileset.png'});ArenaArt.inca=Inca.sheet;
 Inca.art={"0:0":[24,23,131,131],"0:1":[179,23,131,131],"0:3":[489,23,131,131],"0:4":[644,23,131,131],"0:5":[799,23,131,131],"0:2":[334,24,130,130],"0:6":[955,24,130,130],"0:7":[1110,24,131,130],"1:2":[334,174,131,133],"1:3":[490,174,130,133],"1:4":[644,174,130,133],"1:5":[799,174,131,133],"1:7":[1110,174,132,134],"1:0":[24,175,131,133],"1:1":[179,175,131,132],"1:6":[955,175,130,132],"2:7":[1117,338,115,117],"2:3":[502,339,102,120],"2:0":[40,341,101,113],"2:1":[195,341,101,113],"2:6":[966,341,106,114],"2:4":[663,346,100,92],"2:5":[804,348,121,103],"2:2":[339,354,116,94],"3:0":[46,481,86,139],"3:1":[201,481,85,139],"3:2":[355,481,86,139],"3:6":[972,488,93,130],"3:4":[644,493,132,125],"3:3":[483,494,138,126],"3:7":[1099,508,145,99],"3:5":[801,524,132,81],"4:0":[19,641,144,147],"4:1":[174,641,143,147],"4:2":[329,641,143,147],"4:3":[482,641,143,147],"4:4":[647,645,122,138],"4:5":[805,645,124,138],"4:6":[959,645,126,138],"4:7":[1117,645,124,138],"5:3":[524,800,65,117],"5:4":[655,807,105,107],"5:1":[193,868,47,39],"5:2":[402,828,57,81],"5:5":[806,836,121,70],"5:6":[1023,839,43,24],"5:7":[1131,856,88,49],"6:0":[19,945,140,124],"6:1":[180,945,130,123],"6:2":[333,950,131,114],"6:5":[801,952,129,114],"6:4":[644,954,131,112],"6:3":[484,956,135,111],"6:6":[973,956,109,103],"6:7":[1123,965,104,89],"7:7":[1130,1090,99,115],"7:4":[676,1092,66,108],"7:6":[973,1095,78,107],"7:5":[824,1098,87,102],"7:2":[362,1137,41,43],"7:3":[533,1128,65,50],"7:1":[222,1132,33,39],"5:0":[2,781,154,152],"7:0":[2,1092,154,152]};
 Inca.sprite=function(ctx,row,col,x,y,w,h){if(!this.sheet.complete||!this.sheet.naturalWidth)return false;const r=this.art[row+':'+col];if(!r)return false;const k=Math.min(w/r[2],h/r[3]);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(this.sheet,...r,x+(w-r[2]*k)/2,y+h-r[3]*k,r[2]*k,r[3]*k);ctx.restore();return true;};
 const nativeIntiTile=Inca.tile,nativeIntiSun=Inca.sun;
@@ -191,7 +191,7 @@ const currentFree=Player.prototype.moveFree;
 Player.prototype.moveFree=function(g,dirs,dist){const dir=Inca.currentAt(g,this.tx,this.ty);if(dirs.length)this.currentMoved=true;if(dir&&dirs.length)dist*=dirs[0]===dir?1.45:dirs[0]===OPPOSITE[dir]?0.55:1;return currentFree.call(this,g,dirs,dist);};
 // Register the user's new atlases; source coordinates keep every full sprite.
 Inca.newArt={};
-for(const [key,file] of Object.entries({sun:'assets/mapas/santuario/inti-animacion.webp',altar:'assets/mapas/santuario/inti-soporte.webp',fire:'assets/mapas/santuario/inti-muros-fuego.webp',wall:'assets/mapas/santuario/inti-muros-verdes.webp'})){const img=new Image();img.onload=()=>{Inca.newArt[key]=img;Renderer.forceRebuild();};img.src=file;}
+for(const [key,file] of Object.entries({sun:'assets/mapas/santuario/inti-animacion.png',altar:'assets/mapas/santuario/inti-soporte.png',fire:'assets/mapas/santuario/inti-muros-fuego.png',wall:'assets/mapas/santuario/inti-muros-verdes.png'})){const img=new Image();img.onload=()=>{Inca.newArt[key]=img;Renderer.forceRebuild();};img.src=file;}
 Inca.crop=function(ctx,key,rect,x,y,w,h){const img=this.newArt[key];if(!img)return false;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,...rect,x,y,w,h);ctx.restore();return true;};
 Inca.sun=function(ctx,x,y,size,charge=0){if(!this.newArt.sun)return nativeIntiSun.call(this,ctx,x,y,size,charge);const time=window.game?.elapsed||0,frame=charge>0?Math.min(8,3+Math.floor(charge*5)):Math.floor(time*2)%4;
  const col=frame%4,row=Math.floor(frame/4),img=this.newArt.sun,cw=img.width/4,ch=img.height/3;
@@ -214,7 +214,7 @@ ArenaArt.airObjects=function(ctx,g){fireFront.call(this,ctx,g);if(true)return;co
 
 // Dedicated, transparent, equally spaced wall pieces for both playable arenas.
 const TemplePieces={images:{},draw(ctx,name,index,x,y,w,h){const im=this.images[name];if(!im)return false;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,index%8*192,Math.floor(index/8)*192,192,192,x,y,w,h);ctx.restore();return true;}};
-for(const name of ['santuario','uku-pacha']){const im=new Image();im.onload=()=>{TemplePieces.images[name]=im;Renderer.forceRebuild();};im.src=({santuario:'assets/mapas/santuario/santuario-piezas.webp','uku-pacha':'assets/mapas/uku-pacha/uku-pacha-piezas.webp'})[name];}
+for(const name of ['santuario','uku-pacha']){const im=new Image();im.onload=()=>{TemplePieces.images[name]=im;Renderer.forceRebuild();};im.src=({santuario:'assets/mapas/santuario/santuario-piezas.png','uku-pacha':'assets/mapas/uku-pacha/uku-pacha-piezas.png'})[name];}
 const templeFloor=ArenaArt.floor,templeSolid=ArenaArt.solid;
 ArenaArt.floor=function(ctx,g,x,y){if(g.arenaStyle!=='overdrive')return templeFloor.call(this,ctx,g,x,y);ctx.fillStyle='#342539';ctx.fillRect(x*TILE,y*TILE,TILE,TILE);TemplePieces.draw(ctx,'uku-pacha',5+(x*7+y*3)%3,x*TILE,y*TILE,TILE,TILE);return true;};
 ArenaArt.solid=function(ctx,g,x,y,type){if(!['inca','overdrive'].includes(g.arenaStyle))return templeSolid.call(this,ctx,g,x,y,type);const uku=g.arenaStyle==='overdrive',border=x===0||y===0||x===COLS-1||y===ROWS-1;if(type===TILE_BRICK)return templeSolid.call(this,ctx,g,x,y,type);if(!border&&!uku)return templeSolid.call(this,ctx,g,x,y,type);const name=uku?'uku-pacha':'santuario';if(!TemplePieces.images[name])return templeSolid.call(this,ctx,g,x,y,type);
@@ -226,7 +226,7 @@ const templeAir=ArenaArt.airObjects;
 ArenaArt.airObjects=function(ctx,g){templeAir.call(this,ctx,g);};
 
 // Build the walls as a single architectural frame, with no extra row of repeated pillars.
-const UkuAtlas=new Image();UkuAtlas.src='assets/mapas/uku-pacha/uku-pacha-atlas.webp';
+const UkuAtlas=new Image();UkuAtlas.src='assets/mapas/uku-pacha/uku-pacha-atlas.png';
 const continuousSolid=ArenaArt.solid;
 ArenaArt.solid=function(ctx,g,x,y,t){if(['inca','overdrive'].includes(g.arenaStyle)&&t===TILE_WALL&&(x<=0||y<=0||x>=COLS-1||y>=ROWS-1)){ctx.fillStyle=g.arenaStyle==='inca'?'#22382d':'#241a2d';ctx.fillRect(x*TILE,y*TILE,TILE,TILE);return true;}return continuousSolid.call(this,ctx,g,x,y,t);};
 ArenaArt.templePerimeter=function(ctx,g){if(!['inca','overdrive'].includes(g.arenaStyle))return;const uku=g.arenaStyle==='overdrive',im=uku?UkuAtlas:Inca.newArt.wall;if(!im||!(im.naturalWidth||im.width))return;
@@ -253,7 +253,7 @@ const architecturalRail=RevengeShips.rail;
 RevengeShips.rail=function(ctx,g){if(['inca','overdrive'].includes(g.arenaStyle))return;return architecturalRail.call(this,ctx,g);};
 
 // Fire and hanging lamps have their own transparent frames, without duplicated braziers.
-const TempleEffects=new Image();TempleEffects.src='assets/mapas/compartidos/templo-fuegos-lamparas.webp';
+const TempleEffects=new Image();TempleEffects.src='assets/mapas/compartidos/templo-fuegos-lamparas.png';
 const cleanTempleAir=ArenaArt.airObjects;
 ArenaArt.airObjects=function(ctx,g){cleanTempleAir.call(this,ctx,g);if(!['inca','overdrive'].includes(g.arenaStyle)||!TempleEffects.complete||!TempleEffects.naturalWidth)return;
  const uku=g.arenaStyle==='overdrive',frame=Math.floor(g.elapsed*8)%6,row=uku?0:2;
@@ -277,7 +277,7 @@ const currentBombHazards=Game.prototype.updateArenaHazards;
 Game.prototype.updateArenaHazards=function(dt){currentBombHazards.call(this,dt);if(this.state==='playing')this.updateCurrentBombs(dt);};
 
 // The central stepped seal is floor artwork, never a solid obstacle or an actor overlay.
-const UkuSeal=new Image();UkuSeal.src='assets/mapas/uku-pacha/uku-pacha-sello-central.webp';
+const UkuSeal=new Image();UkuSeal.src='assets/mapas/uku-pacha/uku-pacha-sello-central.png';
 const sealFloor=ArenaArt.floor;
 ArenaArt.floor=function(ctx,g,x,y){const out=sealFloor.call(this,ctx,g,x,y);if(g.arenaStyle!=='overdrive'||!UkuSeal.complete||!UkuSeal.naturalWidth)return out;const w=TILE*7,h=TILE*4,left=CANVAS_W/2-w/2,top=CANVAS_H/2-h/2;ctx.save();ctx.beginPath();ctx.rect(x*TILE,y*TILE,TILE,TILE);ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(UkuSeal,left,top,w,h);ctx.restore();return true;};
 

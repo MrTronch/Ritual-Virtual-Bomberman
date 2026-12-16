@@ -1,0 +1,30 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const root=path.resolve(__dirname,'..'),c=vm.createContext({console,assert,ArenaArt:{airObjects(){}}});
+for(const name of ['constants','level','entities','game'])vm.runInContext(fs.readFileSync(path.join(root,'js',name+'.js'),'utf8'),c);
+vm.runInContext(`
+setArenaSize(22,12);
+Game.prototype.updateArenaHazards=function(){};
+Game.prototype.setupLevel=function(){this.grid=Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>x===0||y===0||x===COLS-1||y===ROWS-1?TILE_WALL:TILE_EMPTY));this.enemies=[];this.powerups=[];};
+Game.prototype.launchRevengeBomb=function(p){this.bombs.push(new Bomb(4,4,p,1,BOMB_FUSE));return true;};
+Game.prototype.returnFromShip=function(p){p.resetPowers();p.respawn(0);return true;};
+`,c);
+vm.runInContext(fs.readFileSync(path.join(root,'js/deathmatch.js'),'utf8'),c);
+vm.runInContext(`
+function fresh(){const g=Object.create(Game.prototype);Object.assign(g,{mode:2,demo:false,state:'playing',settings:{battle:{combat:'deathmatch',stage:'ritual'}},players:[],enemies:[],bombs:[],explosions:[],powerups:[],breaking:[],floaters:[],falling:[],theme:'grass',sfx:new Proxy({},{get:()=>()=>{}}),spawnParticles(){},addShake(){}});g.players=[new Player(PLAYER_CONFIGS[0],{x:2,y:2}),new Player(PLAYER_CONFIGS[1],{x:7,y:2})];g.setupLevel();g.enemies=[];g.players.forEach(p=>p.shield=0);return g;}
+let g=fresh(),p=g.players[0],q=g.players[1];assert.equal(p.hp,10);assert.equal(p.speedLevel,4);assert(!g.tryPlaceBomb(p));assert.equal(g.bombs.length,0);g.launchRevengeBomb(p);assert.equal(g.bombs[0].range,2);g.bombs=[];console.log('PASS deathmatch starts at 10 HP / speed 4, forbids ground bombs, gives ships fire 2');
+for(const [kind,damage] of [['normal',1],['napalm',2],['spike',4]]){g=fresh();p=g.players[0];q=g.players[1];p.bombKind=kind;p.facing='right';assert(Deathmatch.shoot(g,p));assert(!Deathmatch.shoot(g,p));for(let i=0;i<12;i++)Deathmatch.updateShots(g,.05);assert.equal(q.hp,10-damage);assert.equal(g.laserShots.length,0);}console.log('PASS real moving laser, napalm and spike projectiles hit for 1 / 2 / 4');
+g=fresh();p=g.players[0];p.facing='right';const tap={isDown:()=>false,wasPressed:codes=>[].concat(codes).includes('KeyM')};p.update(0,g,tap);for(let i=0;i<3;i++)p.update(.5,g,tap);assert.equal(g.laserShots.length,4);p.update(.1,g,tap);assert.equal(g.laserShots.length,4);console.log('PASS normal shots respect the new 0.5-second interval');
+g=fresh();p=g.players[0];let held=true;const charge={isDown:codes=>held&&[].concat(codes).includes('KeyM'),wasPressed:()=>false};p.update(0,g,charge);for(let i=0;i<15;i++)p.update(.1,g,charge);assert.equal(g.laserShots.length,0);held=false;p.update(0,g,charge);assert.equal(g.laserShots.length,1);assert(g.laserShots[0].charged&&g.laserShots[0].damage===4);console.log('PASS hold charges for 1.5 seconds, release emits exactly one damage-4 shot');
+g=fresh();p=g.players[0];g.grid[2][4]=TILE_BRICK;for(let n=1;n<=3;n++){p.shotCooldown=0;p.facing='right';Deathmatch.shoot(g,p);for(let i=0;i<5;i++)Deathmatch.updateShots(g,.05);assert.equal(g.grid[2][4],n<3?TILE_BRICK:TILE_EMPTY);}g.grid[2][4]=TILE_WALL;for(let n=0;n<5;n++)Deathmatch.hitBrick(g,4,2);assert.equal(g.grid[2][4],TILE_WALL);console.log('PASS destructible cover requires exactly three projectile impacts; permanent walls survive');
+g=fresh();p=g.players[0];const ex=new Explosion([{x:p.tx,y:p.ty}],g.players[1]);g.explosions=[ex];g.resolveCollisions();assert.equal(p.hp,7);g.resolveCollisions();assert.equal(p.hp,7);g.explosions=[new Explosion([{x:p.tx,y:p.ty}],null)];g.resolveCollisions();assert.equal(p.hp,4);console.log('PASS each bomb damages once for three HP, rather than each simulation frame');
+g=fresh();p=g.players[0];const heart=new PowerUp(p.tx,p.ty,'life');g.powerups=[heart];g.collectPowerUp(p,heart);assert.equal(p.hp,15);assert(!p.heartGuard);const fire=new PowerUp(p.tx,p.ty,'fire');g.powerups=[fire];g.collectPowerUp(p,fire);assert.equal(p.range,1);assert.equal(g.powerups.length,0);console.log('PASS hearts add five HP and fire items cannot grant range');
+g=fresh();p=g.players[0];const enemy=g.spawnEnemy('balloom',[{x:2,y:2}],1);enemy.hp=enemy.maxHp=2;Deathmatch.hit(g,enemy,1,p);assert(enemy.alive&&enemy.hp===1);Deathmatch.hit(g,enemy,1,p);assert(!enemy.alive);console.log('PASS NPC survives one laser hit and dies on the second');
+g=fresh();q=g.players[1];const shot={x:q.x,y:q.y,kind:'tnt',owner:g.players[0]};Deathmatch.impact(g,shot,q.tx,q.ty,q);assert.equal(g.explosions[0].cells.length,9);g.resolveCollisions();assert.equal(q.hp,9);console.log('PASS TNT impact creates a 3 by 3 square and uses shot damage');
+g=fresh();p=g.players[0];Deathmatch.hit(g,p,10,q);assert(!p.alive&&p.dying);g.returnFromShip(p);assert(p.alive&&p.hp===10&&p.speedLevel===4);console.log('PASS lethal damage uses real death flow and ship return restores 10 HP / speed 4');
+g=fresh();g.setupLevel();assert.equal(g.enemies.length,6);assert(g.enemies.every(e=>e.hp===2));assert(g.enemies.every(e=>g.players.every(p=>manhattan({x:e.tx,y:e.ty},{x:p.tx,y:p.ty})>=6)));g.settings.battle.stage='overdrive';assert(!Deathmatch.active(g));g.settings.battle.stage='jurassic';assert(Deathmatch.active(g));console.log('PASS six two-HP NPCs spawn safely, both standard maps support deathmatch and max-power is excluded');
+`,c);
+
+vm.runInContext(`
+g=fresh();p=g.players[0];for(const [level,expected] of [[1,.4],[2,.3],[3,.2],[3,.2]]){const pickup=new PowerUp(p.tx,p.ty,'bomb');g.powerups=[pickup];g.collectPowerUp(p,pickup);assert.equal(p.fireRateLevel,level);assert(Math.abs(Deathmatch.fireInterval(p)-expected)<1e-8);assert.equal(p.maxBombs,1);}assert.equal(g.powerups.length,0);console.log('PASS bomb pickups improve firing cadence from 0.50 through 0.40 / 0.30 to a 0.20-second cap');
+for(const [damage,hits] of [[1,3],[2,2],[4,1]]){g=fresh();g.grid[3][4]=TILE_BRICK;for(let i=0;i<hits;i++){Deathmatch.hitBrick(g,4,3,damage);assert.equal(g.grid[3][4],i===hits-1?TILE_EMPTY:TILE_BRICK);}}console.log('PASS destructible blocks have three actual HP and respect normal, fire and charged damage');
+`,c);

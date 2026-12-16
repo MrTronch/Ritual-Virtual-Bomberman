@@ -205,9 +205,10 @@ const Renderer = (() => {
 
   function drawEnemy(ctx,e,game){PixelEnemies.draw(ctx,e,game);if(e.isBoss&&e.alive)drawBossBar(ctx,e);}
 
+  function ghostInBrick(p,game){if(!p.wallPass||!p.alive)return false;const h=p.half||14;for(let y=tileOf(p.y-h+EPS);y<=tileOf(p.y+h-EPS);y++)for(let x=tileOf(p.x-h+EPS);x<=tileOf(p.x+h-EPS);x++)if(game.grid[y]?.[x]===TILE_BRICK)return true;return false;}
   function drawPlayer(ctx,p,game){
     if(game.mode===2&&!game.demo&&p.team!=null&&p.alive){ctx.save();ctx.strokeStyle=p.team===0?'#86eaff':'#ff9ecf';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+16,17,6,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
-    RitualSprites.draw(ctx,p,game);
+    ctx.save();if(ghostInBrick(p,game))ctx.globalAlpha=.62;RitualSprites.draw(ctx,p,game);ctx.restore();
   }
 
   function drawParticles(ctx, particles) {
@@ -317,7 +318,7 @@ const Renderer = (() => {
     for(const bomb of game.bombs)if(!bomb.inHand&&!bomb.flight)add(bomb.y+20,0,()=>drawBomb(ctx,bomb));
     for(const br of game.breaking)add((br.ty+1)*TILE,1,()=>drawBreakingBrick(ctx,br));
     for(const e of game.enemies)if((e.alive||e.dying)&&!e.carriedBy&&!e.gloveFlight)add(e.y+24,2,()=>drawEnemy(ctx,e,game));
-    for(const p of game.players)if((p.alive||p.dying)&&!p.carriedBy&&!p.gloveFlight)add(p.y+24,2,()=>drawPlayer(ctx,p,game));
+    for(const p of game.players)if((p.alive||p.dying)&&!p.carriedBy&&!p.gloveFlight)add(ghostInBrick(p,game)?Infinity:p.y+24,2,()=>drawPlayer(ctx,p,game));
     scene.sort((a,b)=>a.depth-b.depth||a.priority-b.priority);
     for(const item of scene)item.paint();
     for(const ex of game.explosions)drawExplosion(ctx,ex);

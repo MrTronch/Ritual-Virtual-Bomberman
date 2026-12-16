@@ -1,8 +1,8 @@
 // Supplied November update: item atlas, arena rules and the two battle arenas.
 const UpdateContent = {
- chargeImage:Object.assign(new Image(),{src:'assets/objetos/charges-transparent.webp'}),
+ chargeImage:Object.assign(new Image(),{src:'assets/objetos/charges-transparent.png'}),
  chargeRects:{"tnt": [222, 114, 476, 664], "napalm": [1054, 182, 539, 585]},
- itemImage:Object.assign(new Image(),{src:'assets/objetos/items.webp'}),
+ itemImage:Object.assign(new Image(),{src:'assets/objetos/items.png'}),
  itemRects:{"bomb": [38, 19, 318, 313], "fire": [390, 19, 317, 313], "speed": [740, 19, 318, 313], "kick": [1091, 19, 319, 312], "wallpass": [39, 376, 317, 314], "life": [390, 377, 317, 312], "skull": [740, 377, 318, 312], "glove": [1092, 377, 318, 313], "random": [39, 735, 317, 317], "tnt": [390, 735, 317, 317], "napalm": [740, 735, 318, 317], "snail": [1092, 735, 318, 317]},
  loadImage(src){return Object.assign(new Image(),{src});}
 };
@@ -141,6 +141,18 @@ Game.prototype.configureArenaContent=function(){
  }else if(this.arenaStyle==='jurassic'){
   const cx=Math.floor(COLS/2),cy=Math.floor(ROWS/2);this.volcano={x:cx,y:cy,until:12,eruptions:0,targets:[]};
   for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)this.grid[y][x]=TILE_WALL;
+  // Battle routes are deliberately open so rivals meet before the arena closes.
+  if(this.mode===2){
+   for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
+    if(Math.abs(x-cx)<=1&&Math.abs(y-cy)<=1)continue;
+    if(this.grid[y][x]===TILE_BRICK&&(x*7+y*3)%5<3)this.grid[y][x]=TILE_EMPTY;
+    else if(this.grid[y][x]===TILE_WALL&&(x+y)%4===0)this.grid[y][x]=TILE_EMPTY;
+   }
+   for(const y of [1,ROWS-2])for(let x=1;x<COLS-1;x++)this.grid[y][x]=TILE_EMPTY;
+   for(const x of [1,COLS-2])for(let y=1;y<ROWS-1;y++)this.grid[y][x]=TILE_EMPTY;
+   for(const x of [cx-2,cx+2])for(let y=1;y<ROWS-1;y++)this.grid[y][x]=TILE_EMPTY;
+   for(const y of [cy-2,cy+2])for(let x=1;x<COLS-1;x++)this.grid[y][x]=TILE_EMPTY;
+  }
   // An open ring provides room to read and dodge the periodic eruption.
   for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)if(Math.max(Math.abs(x-cx),Math.abs(y-cy))===2&&!(this.mode===2&&(x===cx||y===cy))&&this.grid[y][x]===TILE_BRICK)this.grid[y][x]=TILE_EMPTY;
  }
@@ -268,7 +280,14 @@ Game.prototype.roundOver=function(winner){
 
 Bot.prototype.inBlast=function(game,bx,by,range,tx,ty){return game.blastCells(bx,by,range,this.player.bombKind).some(c=>c.x===tx&&c.y===ty);};
 
-Game.prototype.showHelp=function(){this.state='setup';this.ui.showOverlay({title:'CÓMO JUGAR',text:'DEATHMATCH: M dispara (J2: Enter), cada 0,5 s; mantener 1,5 s carga daño 4 y soltar dispara. 10 PV; láser 1, napalm 2, púas 4, bomba de nave 3. Corazón +5 PV. TNT: área 3×3. Los bloques resisten 3 impactos. NPC: 2 PV. Velocidad inicial 4. Bombas solo desde la nave: dos simultáneas, fuego 2. Sin ítem de fuego ni mapa Uku Pacha.\n\nJ1: flechas / WASD · M: bomba · N: recoger/lanzar con guante.\nJ2: I J K L · Enter: bomba · O: guante.\nEspacio: pausa · Mandos: Start une J1/J2; X/cruz pone bomba; cuadrado recoge y lanza.\n\nTNT: cuadrado compacto (3×3, mejorado hasta 5×5); Napalm: fuego durante 4 s; TNT: fuego durante 1,5 s.\nCaracol: lentitud 5 s; Calavera: maldición 10 s.\nFantasma cruza ladrillos; el corazón protege de un golpe.\n\nBatalla: Single (una ronda) o Copa (3 victorias). Todos contra todos o equipos 2 vs 2 con fuego amigo; elige Ritual o Jurásico.\nPortales: izquierda ↔ derecha, arriba ↔ abajo.\nVolcán: lanza tres fuegos en arco a puntos aleatorios cada 12 s.\nRevancha: al morir pilotas una nave por los cuatro bordes con las flechas y mantienes M para cargar y sueltas para lanzar más lejos (J2: IJKL y Enter; mando: cruceta y X). Hasta dos bombas simultáneas por nave, fuego 2. Movimiento rápido y carga completa en 1,8 s. Una baja rival permite regresar antes de la caída de bloques.',buttons:[{label:'VOLVER',back:true,action:()=>this.showTitle()}]});};
+Game.prototype.showHelp=function(page=0){
+ this.state='setup';const pages=[
+ ['CONTROLES','TECLADO: flechas o WASD para moverte. M: bomba o disparo. N: guante.\nCon 2 humanos: J1 usa mando; J2 usa teclado o un segundo mando.\nMANDO: Start para unirte. Cruceta o stick para moverte. X / círculo: bomba o confirmar. Cuadrado: guante; en menús, volver. Start: pausa.\nCELULAR: joystick izquierdo para moverte; botones de bomba, guante y pausa a la derecha.\nGUANTE: pulsa para recoger y pulsa otra vez para lanzar. No necesita cargar fuerza. Cada jugador confirma su personaje; cuando todos estén listos, J1 elige Continuar y selecciona el mapa.'],
+ ['MODOS','BATALLA: derrota a tus rivales con bombas. Una ronda o Copa: quien consiga primero 3 victorias gana el trofeo. Todos contra todos o equipos de 2 con fuego amigo.\nDEATHMATCH: empiezas con 15 PV y guante. Mantén el disparo para cargarlo y suelta para disparar; un toque dispara normal. Los corazones recuperan 5 PV. Los bloques resisten 3 impactos. También hay NPC.\nCAMPAÑA: destruye bloques, derrota enemigos y descubre la salida. Cada mundo termina con un jefe. Incluye Santuario del Inti y Necrópolis de Paracas; Uku Pacha es exclusivo de Batalla.'],
+ ['ÍTEMS Y RECOMPENSAS','BOMBA: aumenta tu capacidad; en Deathmatch mejora la cadencia. FUEGO: aumenta el alcance de las bombas. PATÍN: aumenta la velocidad.\nGUANTE: recoge y lanza bombas, bloques, ítems o personajes. PATADA: empuja bombas. FANTASMA: atraviesa bloques destructibles; verás al personaje semitransparente sobre ellos. No atraviesa muros indestructibles.\nCORAZÓN: protege de un golpe en Batalla y Campaña; en Deathmatch recupera vida. TNT y NAPALM cambian la explosión.\nCARACOL: ralentiza. CALAVERA: aplica una maldición temporal. En campaña, los bloques tienen más probabilidades de soltar ítems.'],
+ ['MAPAS Y REVANCHA','RITUAL VIRTUAL: portales conectados entre los bordes. JURÁSICO: cuidado con las erupciones del volcán.\nSANTUARIO DEL INTI: evita las casillas que avisan antes de recibir un rayo. NECRÓPOLIS DE PARACAS: las púas cambian cada 2,5 segundos; avisan antes de salir y hacen explotar las bombas que están encima.\nREVANCHA: al perder, puedes pilotar una nave por el borde. Mantén el botón de bomba y suelta para lanzar; la carga determina la distancia. El guante no usa esta carga.\nUna baja rival permite regresar antes de la caída de bloques. En celular los CPU están adaptados para dar más tiempo de reacción.']
+ ];page=Math.max(0,Math.min(pages.length-1,page));this.ui.showOverlay({title:'CÓMO JUGAR · '+pages[page][0],text:pages[page][1],buttons:[{label:'ANTERIOR',disabled:page===0,action:()=>this.showHelp(page-1)},{label:page===pages.length-1?'PRIMERA PÁGINA':'SIGUIENTE',action:()=>this.showHelp((page+1)%pages.length)},{label:'VOLVER AL MENÚ',back:true,action:()=>this.showTitle()}],help:'PÁGINA '+(page+1)+' DE '+pages.length});
+};
 
 // Apply the requested default once to existing saves; later manual choices remain saved.
 const loadBeforeExtremeDefault=Save.load.bind(Save);Save.load=function(){let needsDefault=false;try{const raw=JSON.parse(window.localStorage.getItem(this.KEY)||"null");needsDefault=!!raw&&raw.battle?.extremeDefaultsVersion!==1;}catch{}const s=loadBeforeExtremeDefault();if(needsDefault){s.battle.extreme=true;s.battle.extremeDefaultsVersion=1;this.save(s);}return s;};

@@ -6,7 +6,7 @@ class Sfx {
   constructor() {
     this.ctx = null;
     this.muted = false;
-    this.volume = 1; // master effects volume (0..1)
+    this.volume = .4; // master effects volume (0..1)
     this.suppressed = false; // true while the title-screen demo runs
     this.onReady = null; // called once the context is running
   }
@@ -84,8 +84,18 @@ class Sfx {
   }
 
   explosion() {
-    this.noise(0.45, 0.35);
-    this.tone(90, 0.35, { type: 'sawtooth', volume: 0.12, slideTo: 35 });
+    if(this.muted||this.suppressed||this.volume<=0)return;
+    if(!this.ctx)this.ensure();if(!this.ctx)return;
+    if(this.ctx.state!=='running'&&typeof this.ctx.startRendering!=='function'){
+      if(!this.pendingBlast){this.pendingBlast=true;this.ctx.resume().then(()=>{this.pendingBlast=false;if(this.ctx.state==='running')this.explosion();}).catch(()=>{this.pendingBlast=false;});}return;
+    }
+    const ctx=this.ctx,t=ctx.currentTime,duration=.48;
+    // Stepped pseudo-random noise gives the hit a classic 8-bit crunch.
+    if(!this.blastBuffer){const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),data=buffer.getChannelData(0);let bits=0x5a17,phase=0,value=0;for(let i=0;i<data.length;i++){const q=i/data.length;phase+=(5200*(1-q)+350)/ctx.sampleRate;if(phase>=1){phase-=1;bits=(bits>>1)|(((bits^(bits>>1))&1)<<14);value=(bits&1)?1:-1;}data[i]=value*(1-q)*(.75+.25*Math.sin(q*90));}this.blastBuffer=buffer;}
+    const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=this.blastBuffer;
+    gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.27*this.volume,t+.004);gain.gain.linearRampToValueAtTime(.162*this.volume,t+.09);gain.gain.linearRampToValueAtTime(.054*this.volume,t+.25);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    src.connect(gain).connect(ctx.destination);src.start(t);src.stop(t+duration);
+    this.tone(135,.36,{type:'triangle',volume:.108,slideTo:32});
   }
 
   powerup() {

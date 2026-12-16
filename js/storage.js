@@ -9,9 +9,9 @@ const Save = {
   defaults() {
     return {
       muted: false,
-      audioRecoveryVersion: 0,
-      musicVolume: 0.5,
-      sfxVolume: 1,
+      audioRecoveryVersion: 18,
+      musicVolume: 0.385,
+      sfxVolume: 0.4,
       shake: true,
       difficulty: 'normal',
       characters: { p1: 'psicogato', p2: 'bunnylicious', p3: 'perrotech', p4: 'sazonix' },

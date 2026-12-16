@@ -1,46 +1,38 @@
-# Ritual Virtual · Bomberman
+# Ritual Virtual · Bomberman web
 
-Versión lista para GitHub Pages. Campaña, batalla y Deathmatch local. Sin instalación ni dependencias externas.
+Abre index.html en un navegador moderno. En iPhone/iPad usa la versión publicada por HTTPS en Safari. Para caché sin conexión e instalación como aplicación web, sirve esta carpeta con un servidor estático (por ejemplo `python -m http.server 8000`).
 
-## Publicar
+Siete personajes, incluidos Michia y Max, campaña, batalla local para hasta cuatro humanos y bots, selección compartida 3 + 4, teclado, mando y táctil.
 
-Sube **el contenido de esta carpeta** (incluida `.github`) a la raíz de tu repositorio, en la rama `main`.
-En Settings → Pages elige **GitHub Actions**. El flujo incluido publica automáticamente al subir cambios.
-También puedes elegir Deploy from a branch → main → / (root) y prescindir del flujo.
+- Un jugador humano: flechas/WASD, M bomba, N guante; también mando o táctil.
+- Dos humanos: J1 con mando; J2 con flechas/WASD, M bomba y N guante (o un segundo mando). Con 3–4 humanos: todos usan mandos.
+- Espacio: pausa; V: silenciar efectos. N: recoger y lanzar con guante en una partida de un humano.
+- Mandos: Start incorpora J1–J4; cruceta o stick mueve; cruz/X coloca bomba; cuadrado usa guante (A/X en Xbox).
+- Batalla: primero en ganar tres rondas; todos los mapas en tamaño chico; mapas Ritual Virtual/Jurásico.
+- Ritual: portales opuestos. Jurásico: tres proyectiles aleatorios desde el volcán cada 12 s.
+- TNT: área compacta 3×3, máximo 5×5. Napalm: fuego 5 s. Caracol: lentitud 5 s.
+- Tras caer todos los humanos: Acelerar ×4 para las CPU restantes.
 
-## Jugar en desktop
+Consulta GUIA-RITUAL.md para los doce objetos, sus probabilidades y dónde editar las reglas.
 
-Para **un jugador humano** puedes usar teclado (flechas/WASD, M: bomba, N: guante), pantalla táctil o mando.
+La aplicación conserva la base del demo local. El original íntegro permanece en la carpeta hermana demo-original-backup. Las referencias originales de personajes están fuera de esta carpeta y no se modifican ni eliminan.
 
-Con **2 jugadores humanos** basta un mando: **J1 usa el mando** y **J2 usa flechas/WASD, M para bomba/disparo y N para guante**. J2 también puede usar un segundo mando si lo conectas. Pulsa Start en el mando de J1 para habilitar Jugar.
+Pruebas: `node tests/spawn-safety.cjs`. La prueba de navegador `node tests/ritual-browser.cjs` requiere Chrome de pruebas con depuración local en el puerto 9222; abre un servidor temporal y guarda las capturas en tests/artifacts.
 
-Con **3 o 4 jugadores humanos**, todos usan un mando distinto. X coloca la bomba/dispara; cuadrado agarra y lanza. Si se desconecta un mando obligatorio, la partida se pausa.
+V13: sala compartida con J2 por Start y CPU aleatorias sin repetir; portales con transición de 0,6 s y protección al salir; continuar la etapa sin ítems; puerta de salida renovada; volcán con señales más visibles, contracción y tono rojo, sin contador.
 
-El **modo extremo está activado por defecto**, con **3 bombas simultáneas**. Puedes desactivarlo en la configuración de Batalla. Al actualizar se activa una vez; después se recuerda tu elección.
+V14: sprite completo y frase de cada personaje en la selección; campaña con cinco vidas; ítems más frecuentes; llamas limitadas al interior; salida garantizada y visible al completar el nivel.
 
-## Móvil
+V15: selección elegida arriba, barra de ajustes de batalla y cuatro espacios de mapa (dos reservados); Jugar destacado. Bomba/fuego más comunes, caracol/calavera raros. Napalm 4 s; TNT 1,5 s. Mossback con mitad de vida y enemigos un 10% más lentos.
 
-Diseñado para horizontal, con dos zonas laterales reservadas a los controles, fuera del mapa.
-Pulsa Abrir en horizontal para solicitar pantalla completa y orientación horizontal. Cuando el navegador no admite el bloqueo, gira el teléfono. La aplicación instalada solicita horizontal desde el manifiesto.
+V16: sprites detallados y 28 poses de carga direccionales; sonido recuperable con botón visible; máximo dos NPC en batalla; pantalla completa ajustada a la altura real del HUD. Propuesta visual aparte en propuesta-batalla.html.
 
-## Optimización
+V17: ilustraciones de selección fieles a los modelos originales, separadas de los sprites de juego. Selección con fondo negro y paneles verdes según referencias. Batalla sin monstruos NPC; enemigos de campaña otro 10% más lentos. Los sprites de juego se conservan sin modificaciones.
 
-Imágenes WebP optimizadas de alta calidad: conservan dimensiones, transparencia y coordenadas de los sprites. Solo se incluyen recursos referenciados. Caché para uso sin conexión después de la primera carga.
 
-## iPhone y iPad
+## Publicación actualizada · 16/11/2026
 
-Abre la versión publicada por HTTPS en Safari. Gira el dispositivo a horizontal: no hace falta que Safari admita pantalla completa o bloqueo de orientación. Toca la pantalla para activar el sonido. La interfaz respeta las zonas del notch y del indicador de inicio. También se puede añadir a la pantalla de inicio; para usar mandos en iOS, se recomienda Safari, ya que los navegadores integrados pueden restringirlos.
-
-Batalla inicia por defecto con **1 humano y 3 CPU**, y modo extremo activado con 3 bombas simultáneas. Puedes ajustar la cantidad de CPU y tu elección se conserva.
-
-Batalla se organiza en dos pasos: configura las reglas y pulsa Continuar; después elige uno de los tres mapas y pulsa Jugar. En móvil, la palanca sigue el dedo y vuelve al centro al soltarla; bomba y guante son botones circulares.
-
-## Santuario del Inti y combate actualizado
-Cuarto mapa de Batalla y sexto mundo de campaña, con el tileset elegido, avisos de rayos cercanos y patín nivel 4. Deathmatch: cadencia 2,5 veces mayor (0,20 / 0,16 / 0,12 / 0,08 s), ítem trueno para cadencia, más equipo especial y pistola en el botón táctil. El guante permite lanzar bloques destructibles para infligir 3 PV. Los jefes de campaña disparan. Solo en campaña Deathmatch los enemigos se mueven un 18 % más rápido; la campaña normal conserva su velocidad anterior y comienza con patín nivel 3.
-## Música
-Se incluyen tus cinco MP3: inicio/selección, Ritual Virtual, Jurásico, Poder Máximo y Santuario del Inti. Se reproducen en bucle, sin superponer pistas. La música comienza tras la primera interacción; el botón Sonido la silencia junto con los efectos y el ajuste Música controla su volumen. La pausa reduce el volumen y salir de la pestaña detiene la reproducción hasta volver.
-
-El suelo del Inti usa losas de bajo contraste; todas las vasijas terracota son destructibles y los pilares grises son permanentes. El Inti descansa sobre un altar escalonado y el perímetro alterna frisos y relieves.
+La carpeta `github/` contiene la versión optimizada lista para GitHub Pages. Consulta `github/README.md` para publicar y ver los controles de los cuatro jugadores. Las nuevas celebraciones y poses usan tus hojas editadas; los visores locales permiten revisarlas.
 
 
 ## Organización de los archivos

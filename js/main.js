@@ -250,8 +250,8 @@ class UI {
     const speed=document.getElementById('spectator-speed');speed.hidden=!game.isSpectating();speed.textContent=game.spectatorFast?'Velocidad normal':'Acelerar ×4';
   }
 
-  setMuted(muted) {
-    document.body.classList.toggle('muted', !!muted);const b=document.getElementById('sound-button');if(b){b.textContent=muted?'SONIDO: OFF':'SONIDO: ON';b.setAttribute('aria-pressed',String(!muted));}
+  setMuted(muted, effectsVolume=1) {
+    document.body.classList.toggle('muted', !!muted);const b=document.getElementById('sound-button');if(b){b.textContent=muted?'SONIDO: OFF':effectsVolume<=0?'EFECTOS: 0%':'SONIDO: ON';b.setAttribute('aria-pressed',String(!muted&&effectsVolume>0));b.title=!muted&&effectsVolume<=0?'Los efectos están a 0%. Pulsa para recuperar el sonido de las bombas.':'Activar o silenciar sonido (V)';}
   }
 }
 
@@ -290,7 +290,7 @@ class UI {
 
   const game = new Game(canvas, input, sfx, music, ui);
   document.getElementById('spectator-speed').addEventListener('click',()=>game.toggleSpectatorSpeed());
-  document.getElementById('sound-button').addEventListener('click',()=>{sfx.ensure();if(sfx.volume<=0){sfx.volume=game.settings.sfxVolume=.8;sfx.muted=true;}game.toggleMute();if(!sfx.muted)sfx.menu();});
+  document.getElementById('sound-button').addEventListener('click',()=>{sfx.ensure();if(sfx.volume<=0){sfx.volume=game.settings.sfxVolume=.4;sfx.muted=true;}game.toggleMute();if(!sfx.muted)sfx.menu();});
   window.game = game; // handy for debugging in the console
 
   const touch = new TouchControls(input, document.getElementById('touch'));
@@ -408,6 +408,8 @@ class UI {
   });
   window.addEventListener('pagehide', () => {
     if (game.state === 'playing' || game.state === 'intro') game.pause();
+    music.stopTimer();
+    if(sfx.ctx?.state==='running')sfx.ctx.suspend().catch(()=>{});
   });
 
   // Offline support when served over HTTPS (or localhost).

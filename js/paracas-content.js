@@ -16,7 +16,7 @@ const Paracas={images:{},tiles:new Map(),halfCycle:2.5,period:5,warning:.6,
   for(const a of g.paracas.traps){const x=a.x*TILE,y=a.y*TILE;ctx.fillStyle='#143b43';ctx.fillRect(x+3,y+2,42,44);this.sprite(ctx,'retracted',x+5,y+4,38,40);if(state==='warning'){ctx.fillStyle=`rgba(64,239,238,${.22+.2*Math.sin(g.paracas.clock*40)**2})`;ctx.fillRect(x+2,y+2,44,44);}if(lift>0){ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,42,43);ctx.clip();this.sprite(ctx,'spikes',x+5,y+4+(1-lift)*15,38,40);ctx.restore();}}
  }
 };
-for(const [key,name] of Object.entries({tiles:'tiles',walls:'muros',background:'desierto'})){const im=new Image();im.onload=()=>{Paracas.images[key]=im;Paracas.tiles.clear();Renderer.forceRebuild();};im.src='assets/mapas/paracas/'+name+'.webp';}
+for(const [key,name] of Object.entries({tiles:'tiles',walls:'muros',background:'desierto'})){const im=new Image();im.onload=()=>{Paracas.images[key]=im;Paracas.tiles.clear();Renderer.forceRebuild();};im.src='assets/mapas/paracas/'+name+'.png';}
 const paracasConfigure=Game.prototype.configureArenaContent;
 Game.prototype.configureArenaContent=function(){paracasConfigure.call(this);this.paracas=null;if(!(this.mode===2&&this.settings.battle.stage==='paracas'||this.mode===1&&this.campaignStage().theme==='paracas'))return;
  this.arenaStyle='paracas';this.inti=null;this.portals=[];this.volcano=null;this.exit=null;this.powerups=[];this.grid=Array.from({length:ROWS},(_,y)=>Array.from({length:COLS},(_,x)=>x===0||y===0||x===COLS-1||y===ROWS-1?TILE_WALL:TILE_EMPTY));
@@ -26,6 +26,12 @@ Game.prototype.configureArenaContent=function(){paracasConfigure.call(this);this
  for(const [x,y] of mummy)if(x>1&&y>1&&x<COLS-2&&y<ROWS-2)this.grid[y][x]=TILE_WALL;
  const trapKeys=new Set(traps.map(t=>tileKey(t.x,t.y)));
  for(let y=2;y<ROWS-2;y++)for(let x=3;x<COLS-3;x++){if(this.grid[y][x]!==TILE_EMPTY||trapKeys.has(tileKey(x,y))||y===cy||x===cx||x===cx-1||Math.abs(x-cx)<=1&&Math.abs(y-cy)<=1)continue;if((x*17+y*11)%13<8)this.grid[y][x]=TILE_BRICK;}
+ // Keep the marked passages beside the mummies clear at the start.
+ const openPassages=[[7,4],[7,5],[COLS-6,4],[COLS-6,5],[8,ROWS-5],[8,ROWS-4],[COLS-8,ROWS-4]];
+ for(const [x,y] of openPassages)if(this.grid[y]?.[x]===TILE_BRICK)this.grid[y][x]=TILE_EMPTY;
+ // Thin the surrounding clusters as well, leaving occasional rocks to break.
+ for(const [cx,cy] of openPassages)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=cx+dx,y=cy+dy;if(this.grid[y]?.[x]===TILE_BRICK&&(x+y)%3!==0)this.grid[y][x]=TILE_EMPTY;}
+
  // Interrupt the perimeter highways, leaving each initial escape pocket clear.
  for(let x=3;x<COLS-3;x+=3)for(const y of [1,ROWS-2])if(this.grid[y][x]===TILE_EMPTY)this.grid[y][x]=TILE_BRICK;
  for(let y=3;y<ROWS-3;y+=3)for(const x of [1,COLS-2])if(this.grid[y][x]===TILE_EMPTY)this.grid[y][x]=TILE_BRICK;
