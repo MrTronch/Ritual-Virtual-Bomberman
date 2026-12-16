@@ -1,4 +1,4 @@
-const CACHE = 'ritual-bomberman-v92';
+const CACHE = 'ritual-bomberman-v93';
 const ASSETS = [
   "./assets/interfaz/guante.png",
   "./assets/mapas/uku-pacha/uku-pacha-sello-central.png",

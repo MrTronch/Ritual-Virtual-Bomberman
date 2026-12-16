@@ -9,7 +9,7 @@ class Music {
  }
  setVolume(v){this.volume=Math.max(0,Math.min(1,Number.isFinite(v)?v:.385));this.refreshMute();}
  setDuck(d){this.duck=Math.max(0,Math.min(1,d));this.refreshMute();}
- refreshMute(){this.audio.muted=!!this.sfx.muted||this.volume===0;this.audio.volume=Math.max(0,Math.min(1,this.volume*this.duck*.4));if(!this.audio.muted)this.resume();}
+ refreshMute(){this.audio.muted=!!this.sfx.muted||this.volume===0;this.audio.volume=Math.max(0,Math.min(1,this.volume*this.duck*.44));if(!this.audio.muted)this.resume();}
  resolve(key){if(key==='title')return 'title';if(this.files[key])return key;const arena=window.game?.arenaStyle;if(this.files[arena])return arena;return ({grass:'ritual',ice:'jurassic',desert:'ritual',factory:'overdrive',volcano:'jurassic'})[key]||'ritual';}
  play(key){const track=this.resolve(key);if(track!==this.track){this.generation++;this.pending=false;this.audio.pause();this.track=track;this.audio.src=this.files[track];this.audio.load();this.retryAt=0;}this.resume();}
  stop(){this.generation++;this.pending=false;this.audio.pause();this.track=null;this.timer=null;}

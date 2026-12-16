@@ -5,6 +5,7 @@ const Deathmatch={
  cooldown:.5,chargeSeconds:1.5,shotSpeed:620,
  equip(p){p.hp=15;p.maxHp=15;p.canPunch=true;p.speedLevel=4;p.range=1;p.heartGuard=false;p.deathmatchArmed=true;p.speedDropBase=4;p.fireRateLevel=p.fireRateLevel||0;p.shotCooldown=0;p.shotCharge=0;p.shotCharging=false;p.bombKind='normal';},
  fireInterval(p){return Math.max(.2,this.cooldown-(p.fireRateLevel||0)*.1);},
+ explosionDamage(e,ex){return ex.fromBomb&&e instanceof Player?Infinity:ex.dmDamage??3;},
  eligible(e){return e.alive&&!e.carriedBy&&!e.gloveFlight&&!e.portalTransit;},
  hit(g,e,amount,owner,source=null){
   if(!this.eligible(e)||(e instanceof Player&&e.shield>0))return false;
@@ -90,14 +91,14 @@ Player.prototype.update=function(dt,g,input){if(!Deathmatch.active(g))return dea
 const deathmatchHazards=Game.prototype.updateArenaHazards;
 Game.prototype.updateArenaHazards=function(dt){deathmatchHazards.call(this,dt);if(Deathmatch.active(this)){for(const p of this.players)if(!Deathmatch.eligible(p)){p.shotCharging=false;p.shotCharge=0;}Deathmatch.updateShots(this,dt);}};
 const deathmatchKillPlayer=Game.prototype.killPlayer;
-Game.prototype.killPlayer=function(p,force=false,source=null){if(!Deathmatch.active(this)||force)return deathmatchKillPlayer.call(this,p,force,source);return Deathmatch.hit(this,p,source?3:1,source?.owner,source);};
+Game.prototype.killPlayer=function(p,force=false,source=null){if(!Deathmatch.active(this)||force)return deathmatchKillPlayer.call(this,p,force,source);return Deathmatch.hit(this,p,source?Deathmatch.explosionDamage(p,source):1,source?.owner,source);};
 const deathmatchKillEnemy=Game.prototype.killEnemy;
 Game.prototype.killEnemy=function(e,owner){if(!Deathmatch.active(this))return deathmatchKillEnemy.call(this,e,owner);return Deathmatch.hit(this,e,2,owner);};
 const deathmatchCollisions=Game.prototype.resolveCollisions;
 Game.prototype.resolveCollisions=function(){if(!Deathmatch.active(this))return deathmatchCollisions.call(this);
  for(const ex of this.explosions){ex.dmHits=ex.dmHits||new Set();for(const e of [...this.players,...this.enemies]){if(ex.dmHits.has(e)||!Deathmatch.eligible(e))continue;
   const hit=e instanceof Player?ex.cells.some(c=>this.flameHitsPlayer(e,c)):ex.covers(e.tx,e.ty);
-  if(hit&&Deathmatch.hit(this,e,ex.dmDamage??3,ex.owner,ex))ex.dmHits.add(e);
+  if(hit&&Deathmatch.hit(this,e,Deathmatch.explosionDamage(e,ex),ex.owner,ex))ex.dmHits.add(e);
  }}
  for(const e of this.enemies)if(Deathmatch.eligible(e))for(const p of this.players)if(Deathmatch.eligible(p)&&p.shield<=0&&Math.abs(p.x-e.x)<TILE*.6&&Math.abs(p.y-e.y)<TILE*.6){if(Deathmatch.hit(this,p,1,null))p.shield=600;}
  for(const p of this.players)if(Deathmatch.eligible(p)){const pu=this.powerups.find(u=>u.tx===p.tx&&u.ty===p.ty);if(pu)this.collectPowerUp(p,pu);}

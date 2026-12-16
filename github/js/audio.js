@@ -1,5 +1,7 @@
 // ---------------------------------------------------------------------------
-// Tiny procedural sound effects using the Web Audio API. No audio files needed.
+// Sound effects using the Web Audio API, including the Fruitbite death sample.
+// Fruitbite (348271) by metekavruk, embedded for local file and offline playback.
+const FRUITBITE_MP3 = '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';
 // ---------------------------------------------------------------------------
 
 class Sfx {
@@ -21,6 +23,7 @@ class Sfx {
         this.ctx = null;
       }
     }
+    if (this.ctx) this.loadDeathSample();
     // iOS reports 'interrupted' after a call or Control Center; treat any
     // non-running state as something to resume.
     if (this.ctx && this.ctx.state !== 'running') {
@@ -108,8 +111,29 @@ class Sfx {
     this.tone(700, 0.22, { type: 'square', volume: 0.09, slideTo: 180 });
   }
 
-  death() {
-    this.tone(420, 0.7, { type: 'sawtooth', volume: 0.12, slideTo: 60 });
+  loadDeathSample() {
+    if (!this.deathSample) {
+      const bytes = Uint8Array.from(atob(FRUITBITE_MP3), c => c.charCodeAt(0));
+      this.deathSample = this.ctx.decodeAudioData(bytes.buffer).catch(() => null);
+    }
+    return this.deathSample;
+  }
+
+  async death() {
+    const ctx = this.ctx;
+    if (!ctx || this.muted || this.suppressed || this.volume <= 0) return;
+    const buffer = await this.loadDeathSample();
+    if (this.muted || this.suppressed || this.volume <= 0 ||
+        (ctx.state !== 'running' && typeof ctx.startRendering !== 'function')) return;
+    if (!buffer) {
+      this.tone(420, 0.7, { type: 'sawtooth', volume: 0.12, slideTo: 60 });
+      return;
+    }
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = buffer;
+    gain.gain.value = this.volume * .3;
+    source.connect(gain).connect(ctx.destination);
+    source.start();
   }
 
   levelClear() {

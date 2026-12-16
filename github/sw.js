@@ -1,4 +1,4 @@
-const CACHE = 'ritual-bomberman-v92-public';
+const CACHE = 'ritual-bomberman-v93-public';
 const ASSETS = [
   "./assets/interfaz/guante.webp",
   "./assets/mapas/uku-pacha/uku-pacha-sello-central.webp",
