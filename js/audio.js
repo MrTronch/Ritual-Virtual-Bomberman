@@ -131,7 +131,7 @@ class Sfx {
     }
     const source = ctx.createBufferSource(), gain = ctx.createGain();
     source.buffer = buffer;
-    gain.gain.value = this.volume * .3;
+    gain.gain.value = this.volume * .6;
     source.connect(gain).connect(ctx.destination);
     source.start();
   }
