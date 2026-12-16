@@ -1,5 +1,7 @@
 # Ritual Virtual · Bomberman web
 
+🎮 **[Jugar Ritual Virtual · Bomberman](https://mrtronch.github.io/Ritual-Virtual-Bomberman/)**
+
 Abre index.html en un navegador moderno. En iPhone/iPad usa la versión publicada por HTTPS en Safari. Para caché sin conexión e instalación como aplicación web, sirve esta carpeta con un servidor estático (por ejemplo `python -m http.server 8000`).
 
 Siete personajes, incluidos Michia y Max, campaña, batalla local para hasta cuatro humanos y bots, selección compartida 3 + 4, teclado, mando y táctil.
