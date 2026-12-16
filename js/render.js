@@ -208,7 +208,8 @@ const Renderer = (() => {
   function ghostInBrick(p,game){if(!p.wallPass||!p.alive)return false;const h=p.half||14;for(let y=tileOf(p.y-h+EPS);y<=tileOf(p.y+h-EPS);y++)for(let x=tileOf(p.x-h+EPS);x<=tileOf(p.x+h-EPS);x++)if(game.grid[y]?.[x]===TILE_BRICK)return true;return false;}
   function drawPlayer(ctx,p,game){
     if(game.mode===2&&!game.demo&&p.team!=null&&p.alive){ctx.save();ctx.strokeStyle=p.team===0?'#86eaff':'#ff9ecf';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+16,17,6,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
-    ctx.save();if(ghostInBrick(p,game))ctx.globalAlpha=.62;RitualSprites.draw(ctx,p,game);ctx.restore();
+    // Shared ghost opacity for keyboard, controllers and touch; sprite effects preserve it.
+    ctx.save();if(ghostInBrick(p,game))ctx.globalAlpha*=.62;RitualSprites.draw(ctx,p,game);ctx.restore();
   }
 
   function drawParticles(ctx, particles) {
@@ -314,6 +315,7 @@ const Renderer = (() => {
       const t=grid[y][x];if(x===0||y===0||x===COLS-1||y===ROWS-1)continue;if(t!==TILE_WALL&&t!==TILE_BRICK||fallingKeys.has(y*COLS+x))continue;
       add((y+1)*TILE,1,()=>{if(!ArenaArt.solid(ctx,game,x,y,t))drawTile(ctx,t===TILE_WALL?'wall':'brick',x*TILE,y*TILE);});
     }
+    ArenaArt.raisedObjects?.(ctx,game,add);
     for(const pu of game.powerups)add(centerOf(pu.ty)+18,0,()=>drawPowerUp(ctx,pu));
     for(const bomb of game.bombs)if(!bomb.inHand&&!bomb.flight)add(bomb.y+20,0,()=>drawBomb(ctx,bomb));
     for(const br of game.breaking)add((br.ty+1)*TILE,1,()=>drawBreakingBrick(ctx,br));

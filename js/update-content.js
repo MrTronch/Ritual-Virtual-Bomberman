@@ -141,20 +141,31 @@ Game.prototype.configureArenaContent=function(){
  }else if(this.arenaStyle==='jurassic'){
   const cx=Math.floor(COLS/2),cy=Math.floor(ROWS/2);this.volcano={x:cx,y:cy,until:12,eruptions:0,targets:[]};
   for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)this.grid[y][x]=TILE_WALL;
-  // Battle routes are deliberately open so rivals meet before the arena closes.
+  // Keep a moderate obstacle density, with perimeter and central approach routes.
   if(this.mode===2){
    for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
     if(Math.abs(x-cx)<=1&&Math.abs(y-cy)<=1)continue;
-    if(this.grid[y][x]===TILE_BRICK&&(x*7+y*3)%5<3)this.grid[y][x]=TILE_EMPTY;
-    else if(this.grid[y][x]===TILE_WALL&&(x+y)%4===0)this.grid[y][x]=TILE_EMPTY;
+    if(this.grid[y][x]===TILE_BRICK&&(x*7+y*3)%5===0)this.grid[y][x]=TILE_EMPTY;
    }
    for(const y of [1,ROWS-2])for(let x=1;x<COLS-1;x++)this.grid[y][x]=TILE_EMPTY;
    for(const x of [1,COLS-2])for(let y=1;y<ROWS-1;y++)this.grid[y][x]=TILE_EMPTY;
-   for(const x of [cx-2,cx+2])for(let y=1;y<ROWS-1;y++)this.grid[y][x]=TILE_EMPTY;
-   for(const y of [cy-2,cy+2])for(let x=1;x<COLS-1;x++)this.grid[y][x]=TILE_EMPTY;
+   for(let y=1;y<ROWS-1;y++)if(Math.abs(y-cy)>1)this.grid[y][cx]=TILE_EMPTY;
+   for(let x=1;x<COLS-1;x++)if(Math.abs(x-cx)>1)this.grid[cy][x]=TILE_EMPTY;
   }
   // An open ring provides room to read and dodge the periodic eruption.
   for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)if(Math.max(Math.abs(x-cx),Math.abs(y-cy))===2&&!(this.mode===2&&(x===cx||y===cy))&&this.grid[y][x]===TILE_BRICK)this.grid[y][x]=TILE_EMPTY;
+  if(this.mode===2){
+   // Random generation must not leave the restored arena almost empty.
+   const candidates=[];let bricks=0;
+   for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
+    if(this.grid[y][x]===TILE_BRICK){bricks++;continue;}
+    if(this.grid[y][x]!==TILE_EMPTY||x===1||y===1||x===COLS-2||y===ROWS-2||x===cx||y===cy||Math.max(Math.abs(x-cx),Math.abs(y-cy))<=2)continue;
+    if(this.players.some(p=>Math.abs(p.tx-x)+Math.abs(p.ty-y)<=2))continue;
+    candidates.push({x,y});
+   }
+   for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
+   for(const c of candidates){if(bricks>=48)break;this.grid[c.y][c.x]=TILE_BRICK;bricks++;}
+  }
  }
  this.enemies=this.enemies.filter(e=>this.grid[e.ty]?.[e.tx]!==TILE_WALL&&!this.portalZone(e.tx,e.ty));
 };

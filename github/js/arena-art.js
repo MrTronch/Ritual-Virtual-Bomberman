@@ -34,11 +34,19 @@ const ArenaArt={
 
   if(g.volcano){const v=g.volcano,warning=v.until<=1.5;
    ctx.save();for(const c of g.lavaThreats()){ctx.globalAlpha=.68+.12*Math.sin(g.elapsed*14);ctx.fillStyle='#ef542d';ctx.fillRect(c.x*TILE+3,c.y*TILE+3,TILE-6,TILE-6);ctx.globalAlpha=1;ctx.strokeStyle='#ffe299';ctx.lineWidth=2;ctx.strokeRect(c.x*TILE+4,c.y*TILE+4,TILE-8,TILE-8);ctx.fillStyle='#ffe299';ctx.fillRect(c.x*TILE+22,c.y*TILE+15,4,12);ctx.fillRect(c.x*TILE+22,c.y*TILE+30,4,4);}ctx.restore();
+
+  }
+ }
+};
+// Raised scenery shares ground depth with players, bombs and other obstacles.
+ArenaArt.raisedObjects=function(ctx,g,add){
+ if(g.volcano)add((g.volcano.y+2)*TILE,1,()=>this.drawVolcano(ctx,g));
+};
+ArenaArt.drawVolcano=function(ctx,g){
+ const v=g.volcano;if(!v)return;const warning=v.until<=1.5;
    const x=(v.x-1)*TILE,y=(v.y-1)*TILE,w=3*TILE;
    // Clip off the original sheet backdrop around the volcano silhouette.
    ctx.save();ctx.beginPath();ctx.moveTo(x,y+w);ctx.lineTo(x,y+w*.55);ctx.lineTo(x+w*.13,y+w*.3);ctx.lineTo(x+w*.2,y+w*.03);ctx.lineTo(x+w*.73,y+w*.03);ctx.lineTo(x+w*.85,y+w*.32);ctx.lineTo(x+w,y+w*.57);ctx.lineTo(x+w,y+w);ctx.closePath();ctx.clip();const split=60,contract=warning?(1-Math.cos(g.elapsed*18))*3:0;this.patch(ctx,this.jurassic,[268,1200.33,487,235.67],x,y+split,w,w-split);this.patch(ctx,this.jurassic,[268,1032,487,168.33],x,y+contract,w,split-contract);if(warning||v.heat>0){ctx.globalAlpha=warning?.2+.15*Math.sin(g.elapsed*18)**2:Math.min(.6,v.heat);ctx.fillStyle='#ff3524';ctx.beginPath();ctx.ellipse(x+w*.49,y+w*.28+contract,w*.22,w*.1,0,0,Math.PI*2);ctx.fill();}ctx.restore();
-  }
- }
 };
 const baseBombPaint=PixelFX.bomb.bind(PixelFX);
 PixelFX.bomb=function(ctx,b){

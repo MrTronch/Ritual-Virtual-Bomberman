@@ -93,9 +93,9 @@ class Sfx {
     // Stepped pseudo-random noise gives the hit a classic 8-bit crunch.
     if(!this.blastBuffer){const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),data=buffer.getChannelData(0);let bits=0x5a17,phase=0,value=0;for(let i=0;i<data.length;i++){const q=i/data.length;phase+=(5200*(1-q)+350)/ctx.sampleRate;if(phase>=1){phase-=1;bits=(bits>>1)|(((bits^(bits>>1))&1)<<14);value=(bits&1)?1:-1;}data[i]=value*(1-q)*(.75+.25*Math.sin(q*90));}this.blastBuffer=buffer;}
     const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=this.blastBuffer;
-    gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.27*this.volume,t+.004);gain.gain.linearRampToValueAtTime(.162*this.volume,t+.09);gain.gain.linearRampToValueAtTime(.054*this.volume,t+.25);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.30*this.volume,t+.004);gain.gain.linearRampToValueAtTime(.18*this.volume,t+.09);gain.gain.linearRampToValueAtTime(.06*this.volume,t+.25);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
     src.connect(gain).connect(ctx.destination);src.start(t);src.stop(t+duration);
-    this.tone(135,.36,{type:'triangle',volume:.108,slideTo:32});
+    this.tone(135,.36,{type:'triangle',volume:.12,slideTo:32});
   }
 
   powerup() {

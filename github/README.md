@@ -1,5 +1,7 @@
 # Ritual Virtual · Bomberman
 
+🎮 **[Jugar Ritual Virtual · Bomberman](https://mrtronch.github.io/Ritual-Virtual-Bomberman/)**
+
 Versión lista para GitHub Pages. Campaña, batalla y Deathmatch local. Sin instalación ni dependencias externas.
 
 ## Publicar

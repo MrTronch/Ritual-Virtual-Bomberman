@@ -1,4 +1,4 @@
-const CACHE = 'ritual-bomberman-v89-public';
+const CACHE = 'ritual-bomberman-v92-public';
 const ASSETS = [
   "./assets/interfaz/guante.webp",
   "./assets/mapas/uku-pacha/uku-pacha-sello-central.webp",
@@ -100,7 +100,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => cache.addAll(ASSETS.map(url => new Request(url, {cache:'reload'}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -116,6 +116,28 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Refresh executable files on each visit. Mobile/PWA must not remain on an
+  // old renderer; cached files remain available when the device is offline.
+  const url = new URL(event.request.url);
+  if (url.origin === self.location.origin &&
+      (event.request.mode === 'navigate' || /\.(?:html|js|css)$/.test(url.pathname))) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(event.request, {cache:'no-cache'});
+        if (response.ok) {
+          await cache.put(event.request, response.clone());
+          return response;
+        }
+        return (await cache.match(event.request)) || response;
+      } catch (error) {
+        const cached = await cache.match(event.request);
+        if (cached) return cached;
+        throw error;
+      }
+    })());
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
